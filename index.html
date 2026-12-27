@@ -55,6 +55,11 @@ form input{flex:1;padding:13px 16px;border-radius:24px;border:0;font-size:16px;o
 #cropBox{width:300px;height:300px;border-radius:50%;overflow:hidden;position:relative;background:#202c33;touch-action:none;border:3px solid #21c063}
 #cropImg{position:absolute;user-select:none;-webkit-user-drag:none}
 #zoom{width:280px}
+#menu{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:99}
+#menu .sheet{background:#202c33;width:100%;border-radius:20px 20px 0 0;padding:14px}
+#menu .opt{width:100%;background:none;color:#e9edef;text-align:right;padding:16px;font-size:17px;border-radius:12px}
+#menu .opt:active{background:#2a3942}
+#menu .cancel{width:100%;background:#0b141a;color:#8696a0;padding:14px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -110,6 +115,13 @@ form input{flex:1;padding:13px 16px;border-radius:24px;border:0;font-size:16px;o
 <button data-tab="calls"><span class="ic">📞</span>المكالمات</button>
 <button data-tab="me"><span class="ic">👤</span>أنت</button>
 </nav>
+
+<div id="menu"><div class="sheet">
+<button class="opt" data-c="1">💬 &nbsp;محادثة خاصة باليوزر نيم</button>
+<button class="opt" data-c="2">👥 &nbsp;عمل جروب</button>
+<button class="opt" data-c="3">📢 &nbsp;عمل قناة</button>
+<button class="cancel" data-c="0">إلغاء</button>
+</div></div>
 
 <div id="cropper">
 <b>حرّك الصورة واختار الجزء اللي هيظهر</b>
@@ -268,7 +280,6 @@ $("invite").onclick=async()=>{
  try{await navigator.clipboard.writeText(link);alert("اتنسخ لينك الدعوة 🔗\n"+link);}
  catch(e){prompt("انسخ اللينك ده:",link);}
 };
-// القايمة زي الواتس
 async function lastMsg(path){
  try{
   const s=await getDocs(query(collection(db,path),orderBy("createdAt","desc"),limit(1)));
@@ -337,25 +348,31 @@ function loadHome(){
   },e=>alert("خطأ: "+e.message));
  });
 }
-$("fab").onclick=async()=>{
- const choice=prompt("اكتب 1 لمحادثة خاصة باليوزر نيم\nاكتب 2 لعمل جروب 👥\nاكتب 3 لعمل قناة 📢");
- if(choice==="1"){
-  const username=(prompt("يوزر نيم اللي عايز تكلمه؟")||"").trim().replace(/^@/,"").toLowerCase();
-  if(!username)return;
-  if(username===profile.username){alert("ده اليوزر نيم بتاعك 😄");return;}
-  const p=await findByUsername(username);
-  if(!p){alert("مفيش حد باليوزر نيم ده");return;}
-  const id=[user.uid,p.uid].sort().join("_");
-  await setDoc(doc(db,"chats",id),{members:[user.uid,p.uid]},{merge:true});
-  openChat("chats/"+id+"/messages",p.name,"chats","chats/"+id);
- }else if(choice==="2"||choice==="3"){
-  const col=choice==="2"?"groups":"channels",label=choice==="2"?"الجروب":"القناة";
-  const name=prompt("اسم "+label+"؟");if(!name)return;
-  const ref=await addDoc(collection(db,col),{name,photo:"",members:[user.uid],createdBy:user.uid,createdAt:serverTimestamp()});
-  openChat(col+"/"+ref.id+"/messages",name,col,col+"/"+ref.id);
-  alert("اتعملت "+label+" ✅\n🖼️ للصورة، 🔗 للينك الدعوة، 👤+ لإضافة باليوزر نيم");
- }
-};
+// اختيارات الزرار الأخضر
+$("fab").onclick=()=>$("menu").style.display="flex";
+$("menu").onclick=e=>{if(e.target.id==="menu")$("menu").style.display="none";};
+document.querySelectorAll("#menu button").forEach(b=>{
+ b.onclick=async()=>{
+  $("menu").style.display="none";
+  const choice=b.dataset.c;
+  if(choice==="1"){
+   const username=(prompt("يوزر نيم اللي عايز تكلمه؟")||"").trim().replace(/^@/,"").toLowerCase();
+   if(!username)return;
+   if(username===profile.username){alert("ده اليوزر نيم بتاعك 😄");return;}
+   const p=await findByUsername(username);
+   if(!p){alert("مفيش حد باليوزر نيم ده");return;}
+   const id=[user.uid,p.uid].sort().join("_");
+   await setDoc(doc(db,"chats",id),{members:[user.uid,p.uid]},{merge:true});
+   openChat("chats/"+id+"/messages",p.name,"chats","chats/"+id);
+  }else if(choice==="2"||choice==="3"){
+   const col=choice==="2"?"groups":"channels",label=choice==="2"?"الجروب":"القناة";
+   const name=prompt("اسم "+label+"؟");if(!name)return;
+   const ref=await addDoc(collection(db,col),{name,photo:"",members:[user.uid],createdBy:user.uid,createdAt:serverTimestamp()});
+   openChat(col+"/"+ref.id+"/messages",name,col,col+"/"+ref.id);
+   alert("اتعملت "+label+" ✅\n🖼️ للصورة، 🔗 للينك الدعوة، 👤+ لإضافة باليوزر نيم");
+  }
+ };
+});
 $("addMember").onclick=async()=>{
  const username=(prompt("يوزر نيم اللي هتضيفه؟")||"").trim().replace(/^@/,"").toLowerCase();
  if(!username)return;
