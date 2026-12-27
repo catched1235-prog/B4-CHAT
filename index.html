@@ -38,6 +38,10 @@ form{display:flex;gap:6px;padding:8px;background:#1e293b;align-items:center}
 form input{flex:1;padding:12px;border-radius:24px;border:0;font-size:16px;outline:none;min-width:0}
 #mic.rec{background:#e53935}
 #readonly{display:none;padding:14px;text-align:center;background:#1e293b;color:#94a3b8}
+#cropper{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:99}
+#cropBox{width:300px;height:300px;border-radius:50%;overflow:hidden;position:relative;background:#1e293b;touch-action:none;border:3px solid #2563eb}
+#cropImg{position:absolute;user-select:none;-webkit-user-drag:none}
+#zoom{width:280px}
 </style>
 </head>
 <body>
@@ -45,10 +49,10 @@ form input{flex:1;padding:12px;border-radius:24px;border:0;font-size:16px;outlin
 <button class="ghost" id="back" style="display:none">➜</button>
 <div id="myPic">👤</div>
 <b id="title">B4 CHAT</b>
-<button class="ghost" id="entityPic" style="display:none" title="صورة الجروب/القناة">🖼️</button>
-<button class="ghost" id="invite" style="display:none" title="لينك الدعوة">🔗</button>
-<button class="ghost" id="addMember" style="display:none" title="ضيف عضو">👤+</button>
-<button class="ghost" id="newChat" style="display:none" title="جديد">✏️</button>
+<button class="ghost" id="entityPic" style="display:none">🖼️</button>
+<button class="ghost" id="invite" style="display:none">🔗</button>
+<button class="ghost" id="addMember" style="display:none">👤+</button>
+<button class="ghost" id="newChat" style="display:none">✏️</button>
 </header>
 <input type="file" id="picFile" accept="image/*" hidden>
 <input type="file" id="entityFile" accept="image/*" hidden>
@@ -88,6 +92,16 @@ form input{flex:1;padding:12px;border-radius:24px;border:0;font-size:16px;outlin
 <button>ابعت</button>
 </form></div>
 
+<div id="cropper">
+<b>حرّك الصورة واختار الجزء اللي هيظهر</b>
+<div id="cropBox"><img id="cropImg"></div>
+<input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+<div style="display:flex;gap:10px">
+<button id="cropSave" style="padding:12px 30px">حفظ ✅</button>
+<button id="cropCancel" style="background:#334155;padding:12px 30px">إلغاء</button>
+</div>
+</div>
+
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -99,15 +113,14 @@ let user=null,profile=null,chatPath=null,chatDoc=null,kind=null,unsub=null;
 
 $("in").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){$("loginErr").textContent=e.message;}};
 $("out").onclick=()=>signOut(auth);
-
 function show(p){
  ["login","setup","account","home","chat"].forEach(id=>$(id).style.display=id===p?"flex":"none");
  $("back").style.display=(p==="chat"||p==="account")?"block":"none";
  $("newChat").style.display=p==="home"?"block":"none";
- const inEntity=p==="chat"&&(kind==="groups"||kind==="channels");
- $("addMember").style.display=inEntity?"block":"none";
- $("invite").style.display=inEntity?"block":"none";
- $("entityPic").style.display=inEntity?"block":"none";
+ const e=p==="chat"&&(kind==="groups"||kind==="channels");
+ $("addMember").style.display=e?"block":"none";
+ $("invite").style.display=e?"block":"none";
+ $("entityPic").style.display=e?"block":"none";
  $("myPic").style.display=(p==="home"||p==="chat")?"flex":"none";
  if(p==="home")$("title").textContent="B4 CHAT";
  if(p==="account")$("title").textContent="إدارة الأكونت";
@@ -125,12 +138,11 @@ onAuthStateChanged(auth,async u=>{
   else{$("myName").value=u.displayName||"";show("setup");}
  }catch(e){$("myName").value=u.displayName||"";show("setup");$("err").textContent="خطأ: "+e.message;}
 });
-// دخول من لينك دعوة: ?join=groups/ID أو channels/ID
 async function checkInvite(){
  const join=new URLSearchParams(location.search).get("join");
  if(!join)return;
  history.replaceState(null,"",location.pathname);
- const [col,id]=join.split("/");
+ const[col,id]=join.split("/");
  if(!["groups","channels"].includes(col)||!id)return;
  try{
   const ref=doc(db,col,id),snap=await getDoc(ref);
@@ -178,14 +190,37 @@ $("saveAccount").onclick=async()=>{
   setTimeout(()=>{show("home");$("accErr").style.color="";},700);
  }catch(e){$("accErr").textContent="خطأ: "+e.message;}
 };
+// قص الصورة
+let cropCb=null,cropScale=1,cropX=0,cropY=0,drag=null;
 function pickImage(file,cb){
- const img=new Image();img.src=URL.createObjectURL(file);
- img.onload=()=>{
-  const c=document.createElement("canvas");c.width=c.height=200;
-  c.getContext("2d").drawImage(img,0,0,200,200);
-  cb(c.toDataURL("image/jpeg",.8));
- };
+ cropCb=cb;const img=$("cropImg");
+ img.src=URL.createObjectURL(file);
+ img.onload=()=>{$("zoom").value=1;layoutCrop(1,true);$("cropper").style.display="flex";};
 }
+function layoutCrop(zoom,center){
+ const img=$("cropImg");
+ cropScale=Math.max(300/img.naturalWidth,300/img.naturalHeight)*zoom;
+ img.style.width=img.naturalWidth*cropScale+"px";
+ img.style.height=img.naturalHeight*cropScale+"px";
+ if(center){cropX=(300-img.naturalWidth*cropScale)/2;cropY=(300-img.naturalHeight*cropScale)/2;}
+ cropX=Math.min(0,Math.max(300-img.naturalWidth*cropScale,cropX));
+ cropY=Math.min(0,Math.max(300-img.naturalHeight*cropScale,cropY));
+ img.style.left=cropX+"px";img.style.top=cropY+"px";
+}
+$("zoom").oninput=e=>layoutCrop(parseFloat(e.target.value),false);
+$("cropBox").onpointerdown=e=>{drag={x:e.clientX-cropX,y:e.clientY-cropY};$("cropBox").setPointerCapture(e.pointerId);};
+$("cropBox").onpointermove=e=>{
+ if(!drag)return;cropX=e.clientX-drag.x;cropY=e.clientY-drag.y;
+ layoutCrop(parseFloat($("zoom").value),false);
+};
+$("cropBox").onpointerup=()=>drag=null;
+$("cropCancel").onclick=()=>$("cropper").style.display="none";
+$("cropSave").onclick=()=>{
+ const img=$("cropImg"),c=document.createElement("canvas");c.width=c.height=400;
+ c.getContext("2d").drawImage(img,-cropX/cropScale,-cropY/cropScale,300/cropScale,300/cropScale,0,0,400,400);
+ $("cropper").style.display="none";
+ if(cropCb)cropCb(c.toDataURL("image/jpeg",.85));
+};
 $("changePic").onclick=()=>$("picFile").click();
 $("accPic").onclick=()=>$("picFile").click();
 $("picFile").onchange=e=>{
@@ -194,8 +229,8 @@ $("picFile").onchange=e=>{
   profile.photo=photo;setPic();
   await setDoc(doc(db,"users",user.uid),{photo},{merge:true});
  });
+ e.target.value="";
 };
-// صورة الجروب / القناة
 $("entityPic").onclick=()=>$("entityFile").click();
 $("entityFile").onchange=e=>{
  if(!e.target.files[0]||!chatDoc)return;
@@ -203,8 +238,8 @@ $("entityFile").onchange=e=>{
   await updateDoc(doc(db,chatDoc),{photo});
   alert("اتغيرت الصورة ✅");
  });
+ e.target.value="";
 };
-// لينك الدعوة
 $("invite").onclick=async()=>{
  const link=location.origin+location.pathname+"?join="+chatDoc;
  try{await navigator.clipboard.writeText(link);alert("اتنسخ لينك الدعوة 🔗\n"+link);}
@@ -254,8 +289,7 @@ $("newChat").onclick=async()=>{
   await setDoc(doc(db,"chats",id),{members:[user.uid,p.uid]},{merge:true});
   openChat("chats/"+id+"/messages",p.name,"chats","chats/"+id);
  }else if(choice==="2"||choice==="3"){
-  const col=choice==="2"?"groups":"channels";
-  const label=choice==="2"?"الجروب":"القناة";
+  const col=choice==="2"?"groups":"channels",label=choice==="2"?"الجروب":"القناة";
   const name=prompt("اسم "+label+"؟");if(!name)return;
   const ref=await addDoc(collection(db,col),{name,photo:"",members:[user.uid],createdBy:user.uid,createdAt:serverTimestamp()});
   openChat(col+"/"+ref.id+"/messages",(choice==="2"?"👥 ":"📢 ")+name,col,col+"/"+ref.id);
@@ -273,7 +307,6 @@ $("addMember").onclick=async()=>{
 async function openChat(path,name,k,docPath){
  chatPath=path;chatDoc=docPath;kind=k;
  $("title").textContent=name;show("chat");
- // القناة: صاحبها بس يكتب
  let canWrite=true;
  if(k==="channels"){
   const snap=await getDoc(doc(db,docPath));
