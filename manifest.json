@@ -2,10 +2,12 @@
   "name": "B4 CHAT",
   "short_name": "B4 CHAT",
   "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#1e293b",
   "icons": [
-    { "src": "IMG-20261227-WA6569.jpg", "sizes": "512x512", "type": "image/jpeg" }
+    { "src": "IMG-20261227-WA6569.jpg", "sizes": "192x192", "type": "image/jpeg", "purpose": "any" },
+    { "src": "IMG-20261227-WA6569.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
   ]
 }
