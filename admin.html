@@ -3,118 +3,165 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>B4 ADMIN</title>
+<title>B4 CHAT - المشرف</title>
 <style>
-*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#0b141a;color:#e9edef;padding:16px}
-h1{margin:4px 0 16px}button{background:#2563eb;color:#fff;border:0;padding:10px 14px;border-radius:20px;font-size:15px}
-input{width:100%;padding:13px 16px;border-radius:24px;border:0;background:#202c33;color:#e9edef;font-size:16px;outline:none;margin:10px 0}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
-.stat{background:#202c33;border-radius:16px;padding:16px;text-align:center}
-.stat b{display:block;font-size:28px;color:#21c063}
-.card{background:#202c33;border-radius:16px;padding:14px;margin:10px 0;display:flex;gap:12px}
-.card img,.ava{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#0b141a;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
-.mid{flex:1;min-width:0}.name{font-size:18px;font-weight:bold}.sub{color:#8696a0;font-size:13px;word-break:break-all;margin-top:3px}
-.pts{color:#facc15;font-weight:bold;margin-top:6px}.banned{color:#f87171;font-weight:bold}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.green{background:#21c063;color:#0b141a}.red{background:#e53935}.gray{background:#334155}
-#login{text-align:center;margin-top:30vh}.err{color:#f87171;margin-top:12px}
+*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#0b141a;color:#e9edef;min-height:100dvh}
+header{padding:16px;display:flex;align-items:center;gap:10px}
+header b{flex:1;font-size:22px}
+button{background:#2563eb;color:#fff;border:0;padding:10px 16px;border-radius:20px;font-size:15px;cursor:pointer}
+#login{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;height:80dvh}
+#panel{display:none;padding:0 14px 30px}
+#search{width:100%;padding:13px 16px;border-radius:24px;border:0;background:#202c33;color:#e9edef;font-size:16px;outline:none;margin-bottom:10px}
+.stats{display:flex;gap:10px;margin-bottom:14px}
+.stat{flex:1;background:#202c33;border-radius:16px;padding:14px;text-align:center}
+.stat b{font-size:24px;display:block}
+.stat span{color:#8696a0;font-size:13px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid #1f2c34}
+.row img,.ava{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#202c33;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.mid{flex:1;min-width:0}
+.name{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{color:#8696a0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.verified{color:#0ea5e9;font-weight:bold}
+.prime{color:#facc15;font-weight:bold}
+.banned{color:#f87171;font-weight:bold}
+.btns{display:flex;flex-direction:column;gap:6px}
+.btns button{padding:8px 14px;font-size:14px;white-space:nowrap}
+.empty{padding:30px;text-align:center;color:#8696a0}
+.err{color:#f87171;text-align:center}
 </style>
 </head>
 <body>
+<header>
+<b>🛡️ B4 CHAT - المشرف</b>
+<button id="out" style="display:none;background:#e53935">خروج</button>
+</header>
+
 <div id="login">
-<h1>B4 ADMIN 👑</h1>
+<h1>صفحة المشرف 🛡️</h1>
 <button id="in">الدخول بجوجل</button>
-<div class="err" id="err"></div>
+<div class="err" id="loginErr"></div>
 </div>
 
-<div id="panel" style="display:none">
-<h1>B4 ADMIN 👑</h1>
-<button id="out" class="red">تسجيل خروج</button>
+<div id="panel">
 <div class="stats">
-<div class="stat"><b id="total">0</b>مستخدم</div>
-<div class="stat"><b id="bannedCount">0</b>محظور</div>
-<div class="stat"><b id="downloads">0</b>تنزيل / تثبيت</div>
-<div class="stat"><b id="pointsTotal">0</b>نقطة عند الكل</div>
+<div class="stat"><b id="totalUsers">0</b><span>حساب</span></div>
+<div class="stat"><b id="totalVerified">0</b><span>موثق ✓</span></div>
+<div class="stat"><b id="totalPrime">0</b><span>برايم 👑</span></div>
+<div class="stat"><b id="totalDownloads">0</b><span>تحميل</span></div>
 </div>
 <input id="search" placeholder="🔍 ابحث بالاسم أو اليوزر نيم أو الإيميل">
-<div id="users"></div>
+<div id="list"><div class="empty">جاري التحميل...</div></div>
 </div>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,doc,onSnapshot,updateDoc,increment}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const ADMIN_EMAIL="catched1235@gmail.com";
-
+import{getFirestore,collection,doc,updateDoc,onSnapshot,increment}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAq_0LaP2_MMLPue5rqelZXT7oofzkY_Jk",authDomain:"b4-chat.firebaseapp.com",projectId:"b4-chat",storageBucket:"b4-chat.firebasestorage.app",messagingSenderId:"726749740935",appId:"1:726749740935:web:5f3b73f5cbbb4b7b2b5d22"});
 const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let allUsers=[];
+const ADMIN_EMAIL="catched1235@gmail.com";
+let users=[];
 
-$("in").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){$("err").textContent=e.message;}};
+$("in").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){$("loginErr").textContent=e.message;}};
 $("out").onclick=()=>signOut(auth);
 
 onAuthStateChanged(auth,u=>{
- if(!u){$("login").style.display="block";$("panel").style.display="none";return;}
+ if(!u){$("login").style.display="flex";$("panel").style.display="none";$("out").style.display="none";return;}
  if(u.email!==ADMIN_EMAIL){
-  $("err").textContent="الإيميل ده مش أدمن: "+u.email;
+  $("loginErr").textContent="الحساب ده مش مشرف 🚫";
   signOut(auth);return;
  }
- $("login").style.display="none";$("panel").style.display="block";
- load();
+ $("login").style.display="none";
+ $("panel").style.display="block";
+ $("out").style.display="block";
+ loadUsers();loadStats();
 });
 
-function fmt(ts){
- if(!ts)return"لسه متسجلش";
- const d=ts.seconds?new Date(ts.seconds*1000):new Date(ts);
- return d.toLocaleString("ar-EG");
-}
-function load(){
- onSnapshot(collection(db,"users"),snap=>{
-  allUsers=snap.docs.map(d=>({id:d.id,...d.data()}));
-  render();
- },e=>alert("خطأ: "+e.message));
- onSnapshot(doc(db,"stats","app"),snap=>{
-  $("downloads").textContent=snap.exists()?(snap.data().downloads||0):0;
+function loadStats(){
+ onSnapshot(doc(db,"stats","app"),s=>{
+  $("totalDownloads").textContent=s.exists()?(s.data().downloads||0):0;
  });
+}
+function loadUsers(){
+ onSnapshot(collection(db,"users"),snap=>{
+  users=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $("totalUsers").textContent=users.length;
+  $("totalVerified").textContent=users.filter(u=>u.verified).length;
+  $("totalPrime").textContent=users.filter(u=>u.prime).length;
+  render();
+ },e=>{$("list").innerHTML='<div class="empty">خطأ: '+e.message+'</div>';});
 }
 function render(){
  const q=$("search").value.trim().toLowerCase();
- const arr=allUsers.filter(u=>!q||(u.name||"").toLowerCase().includes(q)||(u.username||"").includes(q)||(u.email||"").toLowerCase().includes(q));
- $("total").textContent=allUsers.length;
- $("bannedCount").textContent=allUsers.filter(u=>u.banned).length;
- $("pointsTotal").textContent=allUsers.reduce((s,u)=>s+(u.points||0),0);
- const box=$("users");box.innerHTML="";
+ const box=$("list");box.innerHTML="";
+ const arr=users.filter(u=>!q||
+  (u.name||"").toLowerCase().includes(q)||
+  (u.username||"").includes(q)||
+  (u.email||"").toLowerCase().includes(q));
+ if(!arr.length){box.innerHTML='<div class="empty">مفيش حسابات</div>';return;}
  arr.forEach(u=>{
-  const card=document.createElement("div");card.className="card";
-  if(u.photo){const img=document.createElement("img");img.src=u.photo;card.append(img);}
-  else{const a=document.createElement("div");a.className="ava";a.textContent="👤";card.append(a);}
+  const d=document.createElement("div");d.className="row";
+  if(u.photo){const img=document.createElement("img");img.src=u.photo;d.append(img);}
+  else{const a=document.createElement("div");a.className="ava";a.textContent="👤";d.append(a);}
+
   const mid=document.createElement("div");mid.className="mid";
-  mid.innerHTML=`<div class="name"></div>
-  <div class="sub">@${u.username||""}</div>
-  <div class="sub">${u.email||"الإيميل هيظهر بعد أول دخول جديد"}</div>
-  <div class="sub">آخر دخول: ${fmt(u.lastLogin)}</div>
-  <div class="sub">UID: ${u.id}</div>
-  <div class="pts">⭐ ${u.points||0} نقطة ${u.banned?'<span class="banned">، محظور 🚫</span>':""}</div>`;
-  mid.querySelector(".name").textContent=u.name||"بدون اسم";
-  const actions=document.createElement("div");actions.className="actions";
-  const add=document.createElement("button");add.className="green";add.textContent="شحن نقاط ➕";
-  add.onclick=async()=>{
-   const v=parseInt(prompt("تشحن كام نقطة لـ "+(u.name||u.username)+"؟"));
-   if(v>0)await updateDoc(doc(db,"users",u.id),{points:increment(v)});
+  const n=document.createElement("div");n.className="name";
+  n.textContent=u.name||"بدون اسم";
+  if(u.verified){const v=document.createElement("span");v.className="verified";v.textContent=" ✓";n.append(v);}
+  if(u.prime){const p=document.createElement("span");p.className="prime";p.textContent=" 👑";n.append(p);}
+  if(u.banned){const b=document.createElement("span");b.className="banned";b.textContent=" 🚫 محظور";n.append(b);}
+  const s=document.createElement("div");s.className="sub";
+  s.textContent="@"+(u.username||"")+" • ⭐ "+(u.points||0)+(u.prime?" • 👑 برايم":"")+" • "+(u.email||"");
+  mid.append(n,s);
+
+  const btns=document.createElement("div");btns.className="btns";
+
+  const vb=document.createElement("button");
+  vb.textContent=u.verified?"إلغاء التوثيق":"توثيق ✓";
+  vb.style.background=u.verified?"#334155":"#0ea5e9";
+  vb.onclick=async()=>{
+   try{
+    await updateDoc(doc(db,"users",u.id),{verified:!u.verified});
+    alert(u.verified?"اتلغى توثيق "+u.name:"اتوثق "+u.name+" ✓");
+   }catch(e){alert("خطأ: "+e.message);}
   };
-  const sub=document.createElement("button");sub.className="gray";sub.textContent="خصم نقاط ➖";
-  sub.onclick=async()=>{
-   const v=parseInt(prompt("تخصم كام نقطة؟"));
-   if(v>0)await updateDoc(doc(db,"users",u.id),{points:increment(-v)});
+
+  const prb=document.createElement("button");
+  prb.textContent=u.prime?"إلغاء البرايم":"برايم 👑";
+  prb.style.background=u.prime?"#334155":"#facc15";
+  prb.style.color=u.prime?"#fff":"#0b141a";
+  prb.onclick=async()=>{
+   try{
+    await updateDoc(doc(db,"users",u.id),{prime:!u.prime});
+    alert(u.prime?"اتلغى برايم "+u.name:"بقى "+u.name+" برايم 👑");
+   }catch(e){alert("خطأ: "+e.message);}
   };
-  const ban=document.createElement("button");ban.className=u.banned?"green":"red";
-  ban.textContent=u.banned?"فك الحظر ✅":"حظر 🚫";
-  ban.onclick=async()=>{
-   if(confirm((u.banned?"تفك حظر ":"تحظر ")+(u.name||u.username)+"؟"))
-    await updateDoc(doc(db,"users",u.id),{banned:!u.banned});
+
+  const bb=document.createElement("button");
+  bb.textContent=u.banned?"فك الحظر":"حظر 🚫";
+  bb.style.background=u.banned?"#21c063":"#e53935";
+  if(u.email===ADMIN_EMAIL)bb.style.display="none";
+  bb.onclick=async()=>{
+   if(!confirm((u.banned?"تفك حظر ":"تحظر ")+u.name+"؟"))return;
+   try{await updateDoc(doc(db,"users",u.id),{banned:!u.banned});}
+   catch(e){alert("خطأ: "+e.message);}
   };
-  actions.append(add,sub,ban);mid.append(actions);card.append(mid);box.append(card);
+
+  const pb=document.createElement("button");
+  pb.textContent="⭐ نقاط";
+  pb.style.background="#f59e0b";pb.style.color="#0b141a";
+  pb.onclick=async()=>{
+   const amount=parseInt(prompt("تزود "+u.name+" كام نقطة؟\nمعاه: "+(u.points||0)+"\nاكتب رقم سالب للخصم"));
+   if(!amount)return;
+   try{
+    await updateDoc(doc(db,"users",u.id),{points:increment(amount)});
+    alert("تم ✅");
+   }catch(e){alert("خطأ: "+e.message);}
+  };
+
+  btns.append(vb,prb,bb,pb);
+  d.append(mid,btns);
+  box.append(d);
  });
 }
 $("search").oninput=render;
