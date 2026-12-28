@@ -23,6 +23,7 @@ button{background:#2563eb;color:#fff;border:0;padding:10px 14px;border-radius:20
 .user{direction:ltr}.err{color:#f87171;min-height:20px;text-align:center}
 .big{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#202c33;cursor:pointer}
 .wide{width:100%;max-width:340px;padding:14px}
+#myPoints{background:#202c33;color:#facc15;font-weight:bold;padding:12px 24px;border-radius:24px;font-size:18px}
 #home,#chat{flex:1;display:none;flex-direction:column;min-height:0}
 #home{overflow-y:auto;padding-bottom:10px}
 .row{display:flex;align-items:center;gap:13px;padding:10px 16px;cursor:pointer}
@@ -89,6 +90,7 @@ form input{flex:1;padding:13px 16px;border-radius:24px;border:0;font-size:16px;o
 <div id="account">
 <h2>إدارة الأكونت ⚙️</h2>
 <img id="accPic" class="big">
+<div id="myPoints">⭐ 0 نقطة</div>
 <button id="changePic">تغيير الصورة 🖼️</button>
 <input id="accName" placeholder="الاسم">
 <input id="accUser" class="user" placeholder="@username">
@@ -137,10 +139,10 @@ form input{flex:1;padding:13px 16px;border-radius:24px;border:0;font-size:16px;o
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,doc,addDoc,setDoc,getDoc,getDocs,updateDoc,deleteDoc,query,where,orderBy,limit,onSnapshot,serverTimestamp,arrayUnion}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,doc,addDoc,setDoc,getDoc,getDocs,updateDoc,deleteDoc,query,where,orderBy,limit,onSnapshot,serverTimestamp,arrayUnion,increment}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAq_0LaP2_MMLPue5rqelZXT7oofzkY_Jk",authDomain:"b4-chat.firebaseapp.com",projectId:"b4-chat",storageBucket:"b4-chat.firebasestorage.app",messagingSenderId:"726749740935",appId:"1:726749740935:web:5f3b73f5cbbb4b7b2b5d22"});
 const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let user=null,profile=null,chatPath=null,chatDoc=null,kind=null,unsub=null,tab="chats";
+let user=null,profile=null,chatPath=null,chatDoc=null,kind=null,unsub=null,tab="chats",unsubProfile=null;
 let items={chats:[],groups:[],channels:[]};
 
 $("in").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){$("loginErr").textContent=e.message;}};
@@ -163,14 +165,29 @@ function show(p){
 }
 function setPic(){
  $("myPic").innerHTML=profile&&profile.photo?`<img src="${profile.photo}">`:"👤";
- if(profile)$("accPic").src=profile.photo||"";
+ if(profile){$("accPic").src=profile.photo||"";$("myPoints").textContent="⭐ "+(profile.points||0)+" نقطة";}
 }
 onAuthStateChanged(auth,async u=>{
  user=u;profile=null;
+ if(unsubProfile){unsubProfile();unsubProfile=null;}
  if(!u){show("login");return;}
  try{
   const snap=await getDoc(doc(db,"users",u.uid));
-  if(snap.exists()&&snap.data().username){profile=snap.data();setPic();show("home");loadHome();checkInvite();}
+  if(snap.exists()&&snap.data().username){
+   profile=snap.data();
+   if(profile.banned){alert("حسابك محظور 🚫");await signOut(auth);return;}
+   await setDoc(doc(db,"users",u.uid),{email:u.email,lastLogin:serverTimestamp(),points:profile.points||0,banned:false},{merge:true});
+   if(!localStorage.getItem("b4_counted")){
+    localStorage.setItem("b4_counted","1");
+    await setDoc(doc(db,"stats","app"),{downloads:increment(1)},{merge:true});
+   }
+   unsubProfile=onSnapshot(doc(db,"users",u.uid),s=>{
+    if(!s.exists())return;
+    profile=s.data();setPic();
+    if(profile.banned){alert("حسابك اتحظر 🚫");signOut(auth);}
+   });
+   setPic();show("home");loadHome();checkInvite();
+  }
   else{$("myName").value=u.displayName||"";show("setup");}
  }catch(e){$("myName").value=u.displayName||"";show("setup");$("err").textContent="خطأ: "+e.message;}
 });
@@ -204,8 +221,8 @@ $("saveProfile").onclick=async()=>{
  if(name.length<2){$("err").textContent="اكتب اسمك";return;}
  try{
   if(!await checkUsername(username,$("err")))return;
-  profile={name,username,photo:user.photoURL||"",uid:user.uid};
-  await setDoc(doc(db,"users",user.uid),profile,{merge:true});
+  profile={name,username,photo:user.photoURL||"",uid:user.uid,email:user.email,points:0,banned:false};
+  await setDoc(doc(db,"users",user.uid),{...profile,lastLogin:serverTimestamp()},{merge:true});
   setPic();show("home");loadHome();checkInvite();
  }catch(e){$("err").textContent="خطأ: "+e.message;}
 };
@@ -221,7 +238,7 @@ $("saveAccount").onclick=async()=>{
  try{
   if(!await checkUsername(username,$("accErr")))return;
   profile={...profile,name,username};
-  await setDoc(doc(db,"users",user.uid),profile,{merge:true});
+  await setDoc(doc(db,"users",user.uid),{name,username},{merge:true});
   $("accErr").style.color="#4ade80";$("accErr").textContent="اتحفظ ✅";
   setTimeout(()=>{show("home");$("accErr").style.color="";},700);
  }catch(e){$("accErr").textContent="خطأ: "+e.message;}
@@ -348,7 +365,6 @@ function loadHome(){
   },e=>alert("خطأ: "+e.message));
  });
 }
-// اختيارات الزرار الأخضر
 $("fab").onclick=()=>$("menu").style.display="flex";
 $("menu").onclick=e=>{if(e.target.id==="menu")$("menu").style.display="none";};
 document.querySelectorAll("#menu button").forEach(b=>{
