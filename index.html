@@ -581,7 +581,12 @@ $("anyFile").onchange=async e=>{
   const url=await uploadToCloudinary(file,file.name);
   const type=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"file";
   if(type==="audio")await send({type:"audio",audio:url});
-  else await send({type:type,data:[STRIPPED]
+  else{
+   const payload={type:type};
+   payload.data=url;
+   payload.fileName=file.name;
+   await send(payload);
+  }
  }catch(err){alert("خطأ الرفع: "+err.message);}
  $("text").placeholder=I[lang].msg;
 };
@@ -672,7 +677,7 @@ function add(text,cls){
  return d;
 }
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('t')),ms))]);
-const MISTRAL_KEY='حط_مفتاح_Mistral_هنا';
+const MISTRAL_KEY='mstrl_H9WpiyCdJFkVAS6cU9fpNbZxdLDqPBNf_3iidL3';
 async function ask(){
  if(MISTRAL_KEY&&!MISTRAL_KEY.includes('حط_')){
   try{
@@ -726,7 +731,7 @@ async function handle(){
   wait.textContent=reply;
   history.push({role:'assistant',content:reply});
  }catch(e){
-  wait.textContent='النت ضعيف أو الخدمة مشغولة، ابعت السؤال تاني ';
+  wait.textContent='النت ضعيف أو الخدمة مشغولة، ابعت السؤال تاني 🙏';
   history.pop();
  }
  sendBtn.disabled=false;
