@@ -78,6 +78,7 @@ form input{flex:1;padding:13px 16px;border-radius:24px;border:0;font-size:16px;o
 <b id="title">B4 CHAT</b>
 <button class="ghost" id="entityPic" style="display:none">🖼️</button>
 <button class="ghost" id="invite" style="display:none">🔗</button>
+<button class="ghost" id="promote" style="display:none">⭐</button>
 <button class="ghost" id="addMember" style="display:none">👤+</button>
 <button class="ghost" id="voiceCall" style="display:none">📞</button>
 <button class="ghost" id="videoCall" style="display:none">🎥</button>
@@ -218,6 +219,7 @@ function show(p){
  const e=p==="chat"&&(kind==="groups"||kind==="channels");
  $("addMember").style.display=e?"block":"none";
  $("invite").style.display=e?"block":"none";
+ $("promote").style.display=(p==="chat"&&kind==="channels")?"block":"none";
  $("entityPic").style.display=e?"block":"none";
  $("myPic").style.display=p==="chat"?"flex":"none";
  $("voiceCall").style.display=p==="chat"?"block":"none";
@@ -406,7 +408,7 @@ function renderList(){
  let arr=tab==="chats"?[...items.chats,...items.groups]:items[tab];
  const q=$("search").value.trim().toLowerCase();
  if(q)arr=arr.filter(i=>i.name.toLowerCase().includes(q)||(i.sub||"").toLowerCase().includes(q));
- arr.sort((a,b)=>b.ts-a.ts);
+ arr.sort((a,b)=>((b.promoted?1:0)-(a.promoted?1:0))||(b.ts-a.ts));
  if(!arr.length){box.innerHTML='<div class="empty">مفيش حاجة هنا، دوس الزرار الأخضر 💬</div>';return;}
  arr.forEach(i=>{
   const d=document.createElement("div");d.className="row";
@@ -449,7 +451,7 @@ function loadHome(){
    const arr=[];
    for(const d of snap.docs){
     const g=d.data(),path=col+"/"+d.id+"/messages";
-    arr.push({name:g.name,sub:g.members.length+(col==="channels"?" متابع":" عضو"),photo:g.photo,emoji,kind:col,path,docPath:col+"/"+d.id,...await lastMsg(path)});
+    arr.push({name:g.name,promoted:(g.promotedUntil||0)>Date.now(),sub:((g.promotedUntil||0)>Date.now()?"⭐ مُروَّجة • ":"")+g.members.length+(col==="channels"?" متابع":" عضو"),photo:g.photo,emoji,kind:col,path,docPath:col+"/"+d.id,...await lastMsg(path)});
    }
    items[col]=arr;renderList();
   },e=>alert("خطأ: "+e.message));
@@ -611,6 +613,20 @@ $("mic").onclick=async()=>{
   rec.start();$("mic").classList.add("rec");$("mic").textContent="⏹️";
  }catch(e){alert("اسمح بالمايك الأول");}
 };
+$("promote").onclick=async()=>{
+ if(kind!=="channels")return;
+ if(!confirm("ترويج القناة 24 ساعة بـ 100 نقطة؟\nمعاك: "+(profile.points||0)+" نقطة"))return;
+ try{
+  await runTransaction(db,async t=>{
+   const meRef=doc(db,"users",user.uid);
+   const me=await t.get(meRef);
+   if((me.data().points||0)<100)throw new Error("نقاطك مش كفاية، محتاج 100 ومعاك "+(me.data().points||0));
+   t.update(meRef,{points:increment(-100)});
+  });
+  await updateDoc(doc(db,chatDoc),{promotedUntil:Date.now()+86400000});
+  alert("القناة بقت مُروَّجة ⭐ هتظهر فوق لمدة 24 ساعة");
+ }catch(e){alert("خطأ: "+e.message);}
+};
 applyLang();
 </script>
 <script src="https://js.puter.com/v2/"></script>
@@ -677,7 +693,7 @@ function add(text,cls){
  return d;
 }
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('t')),ms))]);
-const MISTRAL_KEY='mstrl_H9WpiyCdJFkVAS6cU9fpNbZxdLDqPBNf_3iidL3';
+const MISTRAL_KEY='حط_مفتاح_Mistral_هنا';
 async function ask(){
  if(MISTRAL_KEY&&!MISTRAL_KEY.includes('حط_')){
   try{
