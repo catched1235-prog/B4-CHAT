@@ -590,15 +590,8 @@ $("form").onsubmit=async e=>{
  await send({type:"text",text});
  if(/@b4/i.test(text)){
   const q=text.replace(/@b4/ig,"").trim();
-  if(/^ارسم|^اعمل صورة|^صورة/.test(q)){
-   const prompt=q.replace(/^ارسم|^اعمل صورة|^صورة/,"").trim()||"cat";
-   await sendBot({type:"image",data:"https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=1024&height=1024&nologo=true&seed="+Date.now()});
-  }else if(/فيديو/.test(q)){
-   await sendBot({type:"text",text:"لسه معنديش خدمة فيديو مجانية ثابتة 🎬 بس اكتب @B4 ارسم وهعملك صورة."});
-  }else{
-   const reply=await askB4(q||"قول أهلًا");
-   await sendBot({type:"text",text:reply});
-  }
+  const reply=await askB4(q||"قول أهلًا");
+  await sendBot({type:"text",text:reply});
  }
 };
 async function uploadToCloudinary(blob,name){
@@ -619,7 +612,7 @@ $("anyFile").onchange=async e=>{
   const url=await uploadToCloudinary(file,file.name);
   const type=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"file";
   if(type==="audio")await send({type:"audio",audio:url});
-  else await send({type,data:url,fileName:file.name});
+  else await send({type,data:url,[STRIPPED]
  }catch(err){alert("خطأ الرفع: "+err.message);}
  $("text").placeholder=I[lang].msg;
 };
@@ -675,23 +668,20 @@ style.textContent=`
 .b4m{max-width:84%;padding:10px 13px;border-radius:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .b4me{align-self:flex-start;background:#005c4b}
 .b4bot{align-self:flex-end;background:#1f2c34}
-.b4m img{max-width:100%;border-radius:12px;display:block}
 #b4foot{display:flex;gap:8px;padding:10px;background:#1f2c34;align-items:center}
 #b4in{flex:1;border:0;border-radius:24px;padding:12px 15px;font-size:16px;outline:none;min-width:0}
-#b4send,#b4attach,#b4clear{border:0;border-radius:50%;width:46px;height:46px;background:#00a884;color:#fff;font-size:19px;cursor:pointer;flex-shrink:0}
-#b4attach,#b4clear{background:#2a3942}
+#b4send,#b4clear{border:0;border-radius:50%;width:46px;height:46px;background:#00a884;color:#fff;font-size:19px;cursor:pointer;flex-shrink:0}
+#b4clear{background:#2a3942}
 #b4send:disabled{opacity:.5}`;
 document.head.appendChild(style);
 const w=document.createElement('div');
 w.innerHTML=`
 <button id="b4fab">🤖</button>
 <div id="b4win">
-<div id="b4head"><span>🤖 B4 AI 👑<small>ميزة برايم • بيفتكر كلامك • اكتب ارسم لعمل صورة</small></span><button id="b4close">✕</button></div>
+<div id="b4head"><span>🤖 B4 AI 👑<small>ميزة برايم • بيفتكر كلامك</small></span><button id="b4close">✕</button></div>
 <div id="b4msgs"></div>
 <div id="b4foot">
-<button id="b4attach">📎</button>
-<input type="file" id="b4file" accept="image/*,.txt,.md,.json,.csv" hidden>
-<input id="b4in" placeholder="اكتب سؤالك أو ارسم قطة..." autocomplete="off">
+<input id="b4in" placeholder="اكتب سؤالك..." autocomplete="off">
 <button id="b4clear" title="مسح الذاكرة">🗑️</button>
 <button id="b4send">➤</button>
 </div>
@@ -702,14 +692,12 @@ const win=document.getElementById('b4win');
 const msgs=document.getElementById('b4msgs');
 const input=document.getElementById('b4in');
 const sendBtn=document.getElementById('b4send');
-const fileInput=document.getElementById('b4file');
 const SYSTEM={role:'system',content:'أنت B4 AI، مساعد ذكي داخل تطبيق B4 CHAT لمستخدمي برايم. افتكر كلام المستخدم السابق. جاوب بالعربية بأسلوب بسيط وواضح.'};
 let history=[SYSTEM];
 try{
  const saved=JSON.parse(localStorage.getItem('b4_ai_memory')||'[]');
- if(Array.isArray(saved))history=[SYSTEM,...saved.filter(m=>m.role!=='system').slice(-40)];
+ if(Array.isArray(saved))history=[SYSTEM,...saved.filter(m=>m.role!=='system'&&typeof m.content==='string'&&!m.content.startsWith('[IMAGE]')).slice(-40)];
 }catch(e){}
-let pendingImage=null,pendingText='';
 function saveMemory(){
  localStorage.setItem('b4_ai_memory',JSON.stringify(history.filter(m=>m.role!=='system').slice(-40)));
 }
@@ -721,51 +709,15 @@ function add(text,cls){
  msgs.scrollTop=msgs.scrollHeight;
  return d;
 }
-function addImage(src,cls){
- const d=document.createElement('div');
- d.className='b4m '+cls;
- const img=document.createElement('img');
- img.src=src;
- img.onload=()=>msgs.scrollTop=msgs.scrollHeight;
- img.onerror=()=>{d.textContent='الصورة معرفتش تتعمل، جرب تاني 🙏';};
- d.appendChild(img);
- msgs.appendChild(d);
- msgs.scrollTop=msgs.scrollHeight;
- return d;
-}
 function renderMemory(){
  msgs.innerHTML='';
- if(history.length<=1)add('أهلًا بيك يا برايم 👑 اسألني، أو ابعت صورة 📎، أو اكتب: ارسم قطة في الفضاء','b4bot');
- history.slice(1).forEach(m=>{
-  if(typeof m.content==='string'&&m.content.startsWith('[IMAGE]'))addImage(m.content.slice(7),m.role==='user'?'b4me':'b4bot');
-  else if(typeof m.content==='string')add(m.content,m.role==='user'?'b4me':'b4bot');
- });
+ if(history.length<=1)add('أهلًا بيك يا برايم 👑 اسألني أي سؤال وهفتكر كلامنا.','b4bot');
+ history.slice(1).forEach(m=>add(m.content,m.role==='user'?'b4me':'b4bot'));
 }
 renderMemory();
 document.getElementById('b4clear').onclick=()=>{
  if(!confirm('تمسح ذاكرة B4 AI؟'))return;
  history=[SYSTEM];saveMemory();renderMemory();
-};
-document.getElementById('b4attach').onclick=()=>fileInput.click();
-fileInput.onchange=()=>{
- const file=fileInput.files[0];fileInput.value='';
- if(!file)return;
- if(file.type.startsWith('image/')){
-  const r=new FileReader();
-  r.onload=()=>{
-   pendingImage=r.result;
-   addImage(pendingImage,'b4me');
-   add('وصلت الصورة ✅ اكتب سؤالك عنها وابعت','b4bot');
-   input.focus();
-  };
-  r.readAsDataURL(file);
- }else{
-  file.text().then(t=>{
-   pendingText=t.slice(0,12000);
-   add('📎 '+file.name+'\nوصل الملف ✅ اكتب عايز تعرف إيه منه','b4me');
-   input.focus();
-  }).catch(()=>alert('معرفتش أقرأ الملف ده'));
- }
 };
 function isPrimeUser(){
  const b=document.getElementById('primeBadge');
@@ -787,13 +739,12 @@ document.getElementById('b4close').onclick=()=>win.classList.remove('open');
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('t')),ms))]);
 const MISTRAL_KEY='حط_مفتاح_Mistral_هنا';
 async function ask(){
- const clean=history.map(m=>({role:m.role,content:typeof m.content==='string'&&m.content.startsWith('[IMAGE]')?'[صورة]':m.content}));
  if(MISTRAL_KEY&&!MISTRAL_KEY.includes('حط_')){
   try{
    const res=await timeout(fetch('https://api.mistral.ai/v1/chat/completions',{
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+MISTRAL_KEY},
-    body:JSON.stringify({model:'mistral-small-latest',messages:clean})
+    body:JSON.stringify({model:'mistral-small-latest',messages:history})
    }),30000);
    if(res.ok){
     const data=await res.json();
@@ -803,14 +754,7 @@ async function ask(){
   }catch(e){}
  }
  try{
-  let payload=clean;
-  if(pendingImage){
-   payload=[...clean.slice(0,-1),{role:'user',content:[
-    {type:'text',text:clean[clean.length-1].content},
-    {type:'image_url',image_url:{url:pendingImage}}
-   ]}];
-  }
-  const res=await timeout(puter.ai.chat(payload,{model:'google/gemini-3.5-flash-lite'}),30000);
+  const res=await timeout(puter.ai.chat(history,{model:'google/gemini-3.5-flash-lite'}),30000);
   let t=res?.message?.content??res?.text??String(res);
   if(Array.isArray(t))t=t.map(p=>p.text||'').join('');
   if(t.trim())return t.trim();
@@ -824,7 +768,7 @@ async function ask(){
   try{
    const res=await timeout(fetch(url,{method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-    body:JSON.stringify({model,messages:clean})}),30000);
+    body:JSON.stringify({model,messages:history})}),30000);
    if(!res.ok)continue;
    const data=await res.json();
    const t=data.choices?.[0]?.message?.content?.trim();
@@ -835,30 +779,13 @@ async function ask(){
 }
 async function handle(){
  if(!isPrimeUser())return;
- let text=input.value.trim();
- if(!text&&!pendingImage&&!pendingText)return;
- if(!text)text=pendingImage?'اوصف الصورة دي':'لخص الملف ده';
+ const text=input.value.trim();
+ if(!text)return;
  input.value='';
  sendBtn.disabled=true;
- if(/^ارسم|^اعمل صورة|^صورة/.test(text)){
-  const prompt=text.replace(/^ارسم|^اعمل صورة|^صورة/,'').trim()||'cat';
-  add(text,'b4me');
-  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed='+Date.now();
-  addImage(url,'b4bot');
-  history.push({role:'user',content:text},{role:'assistant',content:'[IMAGE]'+url});
-  saveMemory();sendBtn.disabled=false;return;
- }
- if(/اعمل فيديو|فيديو/.test(text)){
-  add(text,'b4me');
-  const reply='لسه معنديش خدمة فيديو مجانية ثابتة 🎬 بس اكتب: ارسم، وهعملك صورة على طول.';
-  add(reply,'b4bot');
-  history.push({role:'user',content:text},{role:'assistant',content:reply});
-  saveMemory();sendBtn.disabled=false;return;
- }
- const full=pendingText?text+'\n\nمحتوى الملف:\n'+pendingText:text;
  add(text,'b4me');
- history.push({role:'user',content:full});
- const wait=add(pendingImage?'بيشوف الصورة... 👀':'بيفكر... 🤔','b4bot');
+ history.push({role:'user',content:text});
+ const wait=add('بيفكر... 🤔','b4bot');
  try{
   const reply=await ask();
   wait.textContent=reply;
@@ -867,7 +794,6 @@ async function handle(){
   wait.textContent='النت ضعيف أو الخدمة مشغولة، ابعت تاني 🙏';
   history.pop();
  }
- pendingImage=null;pendingText='';
  saveMemory();
  sendBtn.disabled=false;
  msgs.scrollTop=msgs.scrollHeight;
