@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="launchericon-192x192.png">
 <style>
 *{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#0e1621;color:#fff;height:100dvh;display:flex;flex-direction:column}
-header{background:#17212b;padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 3px #0006}
+header{background:#17212b;padding:12px 16px;display:flex;align-items:center;gap:10px}
 header b{flex:1;font-size:20px;font-weight:600}
 button{background:#2b5278;color:#fff;border:0;padding:10px 14px;border-radius:10px;font-size:15px}
 .ghost{background:transparent;font-size:20px;padding:4px;color:#fff}
@@ -19,10 +19,9 @@ button{background:#2b5278;color:#fff;border:0;padding:10px 14px;border-radius:10
 #myPic img{width:100%;height:100%;object-fit:cover}
 #searchWrap{display:none;padding:8px 12px;background:#17212b}
 #search{width:100%;padding:10px 16px;border-radius:22px;border:0;background:#242f3d;color:#fff;font-size:16px;outline:none}
-#search::placeholder{color:#7f91a4}
-#login,#setup,#account{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;overflow-y:auto;background:#0e1621}
+#login,#setup,#account{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;overflow-y:auto;background:#0e1621}
 #login{display:flex}
-#setup input,#account input,#account select{width:100%;max-width:340px;padding:13px;border-radius:10px;border:1px solid #242f3d;background:#17212b;color:#fff;font-size:16px;text-align:center}
+#login input,#setup input,#account input,#account select{width:100%;max-width:340px;padding:13px;border-radius:10px;border:1px solid #242f3d;background:#17212b;color:#fff;font-size:16px;text-align:center}
 .user{direction:ltr}.err{color:#f87171;min-height:20px;text-align:center}
 .big{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#242f3d;cursor:pointer}
 .wide{width:100%;max-width:340px;padding:14px}
@@ -39,19 +38,18 @@ button{background:#2b5278;color:#fff;border:0;padding:10px 14px;border-radius:10
 .row .last{color:#7f91a4;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .row .time{color:#7f91a4;font-size:12px;align-self:flex-start;padding-top:4px;white-space:nowrap}
 .empty{padding:30px 16px;color:#7f91a4;text-align:center}
-#fab{display:none;position:fixed;left:18px;bottom:92px;width:56px;height:56px;border-radius:50%;background:#2ea6ff;color:#fff;font-size:24px;z-index:5;box-shadow:0 4px 12px #0008}
-#bottomNav{display:none;background:#17212b;border-top:1px solid #0e1621;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+#fab{display:none;position:fixed;left:18px;bottom:92px;width:56px;height:56px;border-radius:50%;background:#2ea6ff;color:#fff;font-size:24px;z-index:5}
+#bottomNav{display:none;background:#17212b;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
 #bottomNav button{flex:1;background:none;color:#7f91a4;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px}
 #bottomNav .ic{font-size:21px;padding:3px 18px;border-radius:16px}
 #bottomNav button.active{color:#2ea6ff}
 #bottomNav button.active .ic{background:#1c2c3d}
-#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px;background:#0e1621;background-image:radial-gradient(#ffffff08 1px,transparent 1px);background-size:22px 22px}
-.msg{background:#182533;padding:7px 11px 5px;border-radius:12px 12px 12px 4px;max-width:82%;align-self:flex-start;word-break:break-word;box-shadow:0 1px 2px #0006;line-height:1.5}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px;background:#0e1621}
+.msg{background:#182533;padding:7px 11px 5px;border-radius:12px 12px 12px 4px;max-width:82%;align-self:flex-start;word-break:break-word;line-height:1.5}
 .msg.me{background:#2b5278;align-self:flex-end;border-radius:12px 12px 4px 12px}
 .msg.primeMsg{border:1px solid #facc15}
 .msg small{display:block;color:#2ea6ff;font-weight:bold;margin-bottom:2px}
 .msg .t{display:block;text-align:left;font-size:11px;color:#7f91a4;margin-top:2px}
-.msg.me .t{color:#a8c6e0}
 .msg .tools button{background:none;color:#7f91a4;padding:2px 6px;font-size:14px}
 .msg img,.msg video{max-width:240px;width:100%;border-radius:10px;display:block}
 .msg a{color:#2ea6ff}
@@ -59,7 +57,6 @@ button{background:#2b5278;color:#fff;border:0;padding:10px 14px;border-radius:10
 audio{width:220px;max-width:65vw}
 form{display:flex;gap:6px;padding:8px;background:#17212b;align-items:center}
 form input{flex:1;padding:12px 16px;border-radius:22px;border:0;font-size:16px;outline:none;min-width:0;background:#0e1621;color:#fff}
-form input::placeholder{color:#7f91a4}
 #sendBtn{background:#2ea6ff;color:#fff;border-radius:50%;width:46px;height:46px;font-size:19px;padding:0;flex-shrink:0}
 #mic,#attach{background:transparent;color:#7f91a4;border-radius:50%;width:44px;height:44px;padding:0;flex-shrink:0;font-size:20px}
 #mic.rec{background:#e53935;color:#fff}
@@ -71,7 +68,6 @@ form input::placeholder{color:#7f91a4}
 #menu{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:99}
 #menu .sheet{background:#17212b;width:100%;border-radius:16px 16px 0 0;padding:10px}
 #menu .opt{width:100%;background:none;color:#fff;text-align:right;padding:16px;font-size:17px;border-radius:10px}
-#menu .opt:active{background:#202b36}
 #menu .cancel{width:100%;background:#0e1621;color:#7f91a4;padding:14px;margin-top:8px}
 </style>
 </head>
@@ -92,7 +88,21 @@ form input::placeholder{color:#7f91a4}
 <input type="file" id="picFile" accept="image/*" hidden>
 <input type="file" id="entityFile" accept="image/*" hidden>
 <input type="file" id="anyFile" hidden>
-<div id="login"><h1>B4 CHAT</h1><button id="in">الدخول بجوجل</button><div class="err" id="loginErr"></div></div>
+<div id="login">
+<h1>B4 CHAT</h1>
+<button id="in" class="wide">الدخول بجوجل 🔵</button>
+<button data-provider="facebook" class="wide" style="background:#1877f2">الدخول بفيسبوك 📘</button>
+<button data-provider="github" class="wide" style="background:#24292e">الدخول بجيت هاب 🐙</button>
+<button data-provider="twitter" class="wide" style="background:#000">الدخول بـ X 𝕏</button>
+<button data-provider="microsoft" class="wide" style="background:#00a4ef">الدخول بمايكروسوفت 🪟</button>
+<button data-provider="apple" class="wide" style="background:#000">الدخول بأبل 🍎</button>
+<button data-provider="yahoo" class="wide" style="background:#6001d2">الدخول بياهو 🟣</button>
+<input id="email" placeholder="الإيميل">
+<input id="pass" type="password" placeholder="الباسورد">
+<button id="emailIn" class="wide" style="background:#2ea6ff">دخول بالإيميل ✉️</button>
+<button id="emailUp" class="wide" style="background:#242f3d">عمل حساب بالإيميل</button>
+<div class="err" id="loginErr"></div>
+</div>
 <div id="setup">
 <h2>اعمل حسابك 👤</h2>
 <input id="myName" placeholder="اسمك">
@@ -156,7 +166,7 @@ form input::placeholder{color:#7f91a4}
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,GoogleAuthProvider,FacebookAuthProvider,GithubAuthProvider,TwitterAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,collection,doc,addDoc,setDoc,getDoc,getDocs,updateDoc,deleteDoc,query,where,orderBy,limit,onSnapshot,serverTimestamp,arrayUnion,increment,runTransaction}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAq_0LaP2_MMLPue5rqelZXT7oofzkY_Jk",authDomain:"b4-chat.firebaseapp.com",projectId:"b4-chat",storageBucket:"b4-chat.firebasestorage.app",messagingSenderId:"726749740935",appId:"1:726749740935:web:5f3b73f5cbbb4b7b2b5d22"});
 const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
@@ -167,10 +177,10 @@ let items={chats:[],groups:[],channels:[]};
 let lang=localStorage.getItem("b4_lang")||"ar";
 let autoTranslate=localStorage.getItem("b4_auto_trans")==="1";
 const I={
-ar:{login:"الدخول بجوجل",search:"🔍 ابحث",msg:"الرسالة",chats:"الدردشات",channels:"التحديثات",groups:"المجتمعات",calls:"المكالمات",me:"أنت",account:"إدارة الأكونت ⚙️",transfer:"تحويل نقاط 🔄",points:"نقطة",verified:"حساب موثق ✓",prime:"برايم 👑",save:"حفظ التغييرات ✅",out:"تسجيل خروج",pic:"تغيير الصورة 🖼️"},
-en:{login:"Sign in with Google",search:"🔍 Search",msg:"Message",chats:"Chats",channels:"Updates",groups:"Communities",calls:"Calls",me:"You",account:"Account ⚙️",transfer:"Transfer points 🔄",points:"points",verified:"Verified ✓",prime:"Prime 👑",save:"Save changes ✅",out:"Log out",pic:"Change photo 🖼️"},
-fr:{login:"Connexion avec Google",search:"🔍 Rechercher",msg:"Message",chats:"Discussions",channels:"Actus",groups:"Communautés",calls:"Appels",me:"Vous",account:"Compte ⚙️",transfer:"Transférer des points 🔄",points:"points",verified:"Vérifié ✓",prime:"Prime 👑",save:"Enregistrer ✅",out:"Se déconnecter",pic:"Changer la photo 🖼️"},
-es:{login:"Entrar con Google",search:"🔍 Buscar",msg:"Mensaje",chats:"Chats",channels:"Novedades",groups:"Comunidades",calls:"Llamadas",me:"Tú",account:"Cuenta ⚙️",transfer:"Transferir puntos 🔄",points:"puntos",verified:"Verificado ✓",prime:"Prime 👑",save:"Guardar ✅",out:"Cerrar sesión",pic:"Cambiar foto 🖼️"}
+ar:{login:"الدخول بجوجل 🔵",search:"🔍 ابحث",msg:"الرسالة",chats:"الدردشات",channels:"التحديثات",groups:"المجتمعات",calls:"المكالمات",me:"أنت",account:"إدارة الأكونت ⚙️",transfer:"تحويل نقاط 🔄",points:"نقطة",verified:"حساب موثق ✓",prime:"برايم 👑",save:"حفظ التغييرات ✅",out:"تسجيل خروج",pic:"تغيير الصورة 🖼️"},
+en:{login:"Sign in with Google 🔵",search:"🔍 Search",msg:"Message",chats:"Chats",channels:"Updates",groups:"Communities",calls:"Calls",me:"You",account:"Account ⚙️",transfer:"Transfer points 🔄",points:"points",verified:"Verified ✓",prime:"Prime 👑",save:"Save changes ✅",out:"Log out",pic:"Change photo 🖼️"},
+fr:{login:"Connexion avec Google 🔵",search:"🔍 Rechercher",msg:"Message",chats:"Discussions",channels:"Actus",groups:"Communautés",calls:"Appels",me:"Vous",account:"Compte ⚙️",transfer:"Transférer des points 🔄",points:"points",verified:"Vérifié ✓",prime:"Prime 👑",save:"Enregistrer ✅",out:"Se déconnecter",pic:"Changer la photo 🖼️"},
+es:{login:"Entrar con Google 🔵",search:"🔍 Buscar",msg:"Mensaje",chats:"Chats",channels:"Novedades",groups:"Comunidades",calls:"Llamadas",me:"Tú",account:"Cuenta ⚙️",transfer:"Transferir puntos 🔄",points:"puntos",verified:"Verificado ✓",prime:"Prime 👑",save:"Guardar ✅",out:"Cerrar sesión",pic:"Cambiar foto 🖼️"}
 };
 function applyLang(){
  const t=I[lang]||I.ar;
@@ -192,7 +202,32 @@ async function translateText(text){
  const d=await r.json();
  return d.responseData&&d.responseData.translatedText?d.responseData.translatedText:"";
 }
-$("in").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){$("loginErr").textContent=e.message;}};
+async function providerLogin(p){
+ try{await signInWithPopup(auth,p);}
+ catch(e){$("loginErr").textContent=e.code==="auth/operation-not-allowed"?"الطريقة دي لسه مش مفعّلة من Firebase":e.message;}
+}
+$("in").onclick=()=>providerLogin(new GoogleAuthProvider());
+document.querySelectorAll("[data-provider]").forEach(b=>{
+ b.onclick=()=>{
+  const providers={
+   facebook:new FacebookAuthProvider(),
+   github:new GithubAuthProvider(),
+   twitter:new TwitterAuthProvider(),
+   microsoft:new OAuthProvider("microsoft.com"),
+   apple:new OAuthProvider("apple.com"),
+   yahoo:new OAuthProvider("yahoo.com")
+  };
+  providerLogin(providers[b.dataset.provider]);
+ };
+});
+$("emailIn").onclick=async()=>{
+ try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);}
+ catch(e){$("loginErr").textContent=e.code==="auth/operation-not-allowed"?"فعّل Email/Password من Firebase الأول":e.message;}
+};
+$("emailUp").onclick=async()=>{
+ try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);}
+ catch(e){$("loginErr").textContent=e.code==="auth/operation-not-allowed"?"فعّل Email/Password من Firebase الأول":e.message;}
+};
 $("out").onclick=()=>signOut(auth);
 function show(p){
  ["login","setup","account","home","chat"].forEach(id=>$(id).style.display=id===p?"flex":"none");
@@ -235,7 +270,7 @@ onAuthStateChanged(auth,async u=>{
   if(snap.exists()&&snap.data().username){
    profile=snap.data();
    if(profile.banned){alert("حسابك محظور 🚫");await signOut(auth);return;}
-   await setDoc(doc(db,"users",u.uid),{email:u.email,verified:profile.verified||u.email===VERIFIED_EMAIL,lastLogin:serverTimestamp(),points:profile.points||0,banned:false},{merge:true});
+   await setDoc(doc(db,"users",u.uid),{email:u.email||profile.email||"",verified:profile.verified||u.email===VERIFIED_EMAIL,lastLogin:serverTimestamp(),points:profile.points||0,banned:false},{merge:true});
    if(!localStorage.getItem("b4_counted")){
     localStorage.setItem("b4_counted","1");
     await setDoc(doc(db,"stats","app"),{downloads:increment(1)},{merge:true});
@@ -280,7 +315,7 @@ $("saveProfile").onclick=async()=>{
  if(name.length<2){$("err").textContent="اكتب اسمك";return;}
  try{
   if(!await checkUsername(username,$("err")))return;
-  profile={name,username,photo:user.photoURL||"",uid:user.uid,email:user.email,verified:user.email===VERIFIED_EMAIL,prime:false,points:0,banned:false};
+  profile={name,username,photo:user.photoURL||"",uid:user.uid,email:user.email||"",verified:user.email===VERIFIED_EMAIL,prime:false,points:0,banned:false};
   await setDoc(doc(db,"users",user.uid),{...profile,lastLogin:serverTimestamp()},{merge:true});
   setPic();show("home");loadHome();checkInvite();
  }catch(e){$("err").textContent="خطأ: "+e.message;}
@@ -596,8 +631,10 @@ $("anyFile").onchange=async e=>{
  try{
   const url=await uploadToCloudinary(file,file.name);
   const type=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"file";
+  const data={type:type,data:url};
+  data.fileName=file.name;
   if(type==="audio")await send({type:"audio",audio:url});
-  else await send({type,data:url,[STRIPPED]
+  else await send(data);
  }catch(err){alert("خطأ الرفع: "+err.message);}
  $("text").placeholder=I[lang].msg;
 };
@@ -643,7 +680,7 @@ applyLang();
 (function(){
 const style=document.createElement('style');
 style.textContent=`
-#b4fab{position:fixed;bottom:160px;left:16px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,#facc15,#7b5cff);color:#fff;font-size:27px;box-shadow:0 4px 16px rgba(0,0,0,.4);z-index:99999;cursor:pointer;display:none}
+#b4fab{position:fixed;bottom:160px;left:16px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,#facc15,#7b5cff);color:#fff;font-size:27px;z-index:99999;cursor:pointer;display:none}
 #b4win{position:fixed;inset:auto 10px 10px 10px;height:74dvh;background:#0e1621;color:#fff;border-radius:16px;z-index:100000;display:none;flex-direction:column;overflow:hidden;font-family:system-ui;direction:rtl}
 #b4win.open{display:flex}
 #b4head{background:#17212b;padding:14px;font-weight:bold;font-size:18px;display:flex;justify-content:space-between}
@@ -667,7 +704,7 @@ w.innerHTML=`
 <div id="b4msgs"></div>
 <div id="b4foot">
 <input id="b4in" placeholder="اكتب سؤالك..." autocomplete="off">
-<button id="b4clear" title="مسح الذاكرة">🗑️</button>
+<button id="b4clear">🗑️</button>
 <button id="b4send">➤</button>
 </div>
 </div>`;
@@ -683,9 +720,7 @@ try{
  const saved=JSON.parse(localStorage.getItem('b4_ai_memory')||'[]');
  if(Array.isArray(saved))history=[SYSTEM,...saved.filter(m=>m.role!=='system'&&typeof m.content==='string'&&!m.content.startsWith('[IMAGE]')).slice(-40)];
 }catch(e){}
-function saveMemory(){
- localStorage.setItem('b4_ai_memory',JSON.stringify(history.filter(m=>m.role!=='system').slice(-40)));
-}
+function saveMemory(){localStorage.setItem('b4_ai_memory',JSON.stringify(history.filter(m=>m.role!=='system').slice(-40)));}
 function add(text,cls){
  const d=document.createElement('div');
  d.className='b4m '+cls;
@@ -713,7 +748,7 @@ function checkPrime(){
  fab.style.display=isPrimeUser()?'block':'none';
  if(!isPrimeUser())win.classList.remove('open');
 }
-setInterval(checkPrime,1000);
+setInterval(checkPrime,3000);
 checkPrime();
 fab.onclick=()=>{
  if(!isPrimeUser())return;
